@@ -276,10 +276,10 @@ export default function HomePage() {
             <div className="lg:col-span-5 relative">
               <div className="relative aspect-[3/4] w-full max-w-md mx-auto rounded-2xl overflow-hidden border border-museum-stone shadow-md">
                 <Image
-                  src="/images/historian_portrait.jpg"
+                  src="/images/dr_anjan_kumar_pal_portrait.jpg"
                   alt={scholarProfile.name}
                   fill
-                  className="object-cover filter contrast-[1.03]"
+                  className="object-cover object-top filter contrast-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-museum-charcoal/40 via-transparent to-transparent opacity-60" />
               </div>
@@ -300,19 +300,21 @@ export default function HomePage() {
               </h2>
 
               <p className="font-serif text-lg text-museum-terracotta italic font-normal">
-                {isOdia ? t.hero.scholarRole : "Associate Professor in Roman Imperial History & Mediterranean Epigraphy, University of Oxford."}
+                {isOdia
+                  ? "ମହାବିଦ୍ୟାଳୟ ଅଧ୍ୟକ୍ଷ, ଐତିହାସିକ ଓ ପିଏଚ୍.ଡି. ଗବେଷକ — ଉଚ୍ଚଶିକ୍ଷା ଓ ଐତିହାସିକ ଗବେଷଣା ପ୍ରତି ସମର୍ପିତ।"
+                  : "College Principal, Historian & Ph.D. Scholar — Dedicated to Higher Education and Historical Research."}
               </p>
 
               <div className="space-y-4 font-sans text-base text-museum-charcoalLight leading-relaxed">
                 <p>
                   {isOdia
-                    ? "ଡକ୍ଟର ଭାନ୍ସଙ୍କ ଗବେଷଣା ପ୍ରାଚୀନ ସାମରିକ ବ୍ୟବସ୍ଥା, ଭୂମଧ୍ୟସାଗରୀୟ ଜଳପଥ ଏବଂ ଶିଳାଲେଖ ଭିତ୍ତିକ ସ୍ମୃତି ଉପରେ କାର୍ଯ୍ୟ କରେ।"
-                    : "Dr. Vance's scholarship interrogates the intersection of classical military authority, maritime trade corridors, and epigraphic memory across the western Mediterranean basin."}
+                    ? "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲ ଉତ୍କଳ ବିଶ୍ୱବିଦ୍ୟାଳୟରୁ ସ୍ନାତକୋତ୍ତର (Master’s) ଡିଗ୍ରୀ ଏବଂ ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱରରୁ ପିଏଚ୍.ଡି. (Ph.D.) ଉପାଧି ଲାଭ କରିଛନ୍ତି। ତାଙ୍କର ଗବେଷଣା ୧୮୩୫ ରୁ ୧୯୪୭ ଖ୍ରୀଷ୍ଟାବ୍ଦ ପର୍ଯ୍ୟନ୍ତ ବାଲେଶ୍ୱର ଜିଲ୍ଲାରେ ଶିକ୍ଷାର ବିକାଶ ଏବଂ ଆଞ୍ଚଳିକ ଅଭିଲେଖାଗାର ଇତିହାସ ଉପରେ ଆଧାରିତ।"
+                    : "Dr. Anjan Kumar Pal earned his Master's degree from Utkal University and subsequently completed his Doctor of Philosophy (Ph.D.) from Fakir Mohan University, Balasore. His doctoral scholarship examines the growth of education in Balasore district from 1835 to 1947 AD, bridging archival historiography with regional educational heritage."}
                 </p>
                 <p>
                   {isOdia
-                    ? "ଅକ୍ସଫୋର୍ଡ୍ ଓ କେମ୍ବ୍ରିଜ୍ ବିଶ୍ୱବିଦ୍ୟାଳୟରୁ ଶିକ୍ଷାପ୍ରାପ୍ତ, ସେ ଇଟାଲୀ, ଅଷ୍ଟ୍ରିଆ ଏବଂ ଉତ୍ତର ଆଫ୍ରିକାରେ ପ୍ରତ୍ନତାତ୍ତ୍ୱିକ ସର୍ବେକ୍ଷଣ ସହିତ ୩ଡି ଫୋଟୋଗ୍ରାମେଟ୍ରି କାର୍ଯ୍ୟ ସମ୍ପାଦନ କରିଛନ୍ତି।"
-                    : "Educated at Oxford and Cambridge, he has conducted systematic archaeological surveys in Italy, Austria, and North Africa, combining traditional archival paleography with cutting-edge 3D photogrammetry."}
+                    ? "ସେ ତାଙ୍କର ସମ୍ପୂର୍ଣ୍ଣ କର୍ମମୟ ଜୀବନ ଶିକ୍ଷାର ପ୍ରସାର ଓ ଉନ୍ନତି ପାଇଁ ଉତ୍ସର୍ଗ କରିଛନ୍ତି। ବର୍ତ୍ତମାନ ସେ ଏକ ମହାବିଦ୍ୟାଳୟର ଅଧ୍ୟକ୍ଷ (Principal) ଭାବେ କାର୍ଯ୍ୟରତ ରହି ଛାତ୍ରଛାତ୍ରୀମାନଙ୍କୁ ମାର୍ଗଦର୍ଶନ କରିବା ସହ ଶୈକ୍ଷିକ ଉତ୍କର୍ଷତା ଏବଂ ଇତିହାସ ଅଧ୍ୟୟନକୁ ଆଗେଇ ନେଉଛନ୍ତି।"
+                    : "Having dedicated his entire career to the advancement of education, he serves as the Principal of a college, mentoring generations of students while fostering academic excellence, institutional leadership, and a deep appreciation for history."}
                 </p>
               </div>
 

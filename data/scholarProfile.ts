@@ -109,7 +109,7 @@ export const scholarProfile: ScholarProfile = {
     },
     {
       degree: "Master of Arts (M.A.) in History (Distinction)",
-      institution: "Fakir Mohan University, Balasore",
+      institution: "Utkal University",
       year: "2012",
       dissertation: "Vernacular Journalism and Social Awakening in 19th Century Odisha",
     },

@@ -341,7 +341,7 @@ export const translations: Record<Language, Translations> = {
       panorama360: "୩୬୦° ଗୁଗଲ୍ ମ୍ୟାପ୍ ଭ୍ୟୁ",
     },
     aboutSection: {
-      badge: "ସୋସାଇଟି ଅଫ୍ ଆଣ୍ଟିକ୍ୟୁରିଜ୍ ଫେଲୋ",
+      badge: "ପିଏଚ୍.ଡି. ଗବେଷକ · ଐତିହାସିକ ଓ ଶିକ୍ଷାବିତ୍",
       fullBioBtn: "ପୂର୍ଣ୍ଣ ଜୀବନୀ ଓ CV",
       talksBtn: "ବକ୍ତବ୍ୟ ଓ ଗଣମାଧ୍ୟମ",
     },
@@ -523,7 +523,7 @@ export const translations: Record<Language, Translations> = {
       panorama360: "360° GOOGLE MAP PANORAMA",
     },
     aboutSection: {
-      badge: "FELLOW OF THE SOCIETY OF ANTIQUARIES",
+      badge: "DOCTOR OF PHILOSOPHY · HISTORIAN & EDUCATOR",
       fullBioBtn: "FULL BIOGRAPHY & CV",
       talksBtn: "TALKS & MEDIA",
     },
