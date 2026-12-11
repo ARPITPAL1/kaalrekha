@@ -66,23 +66,9 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Col 3: Academic Indexes */}
+          {/* Col 3: Academic Desk */}
           <div className="md:col-span-3 space-y-3 text-xs font-sans">
-            <span className="text-[10px] font-mono uppercase text-museum-antiqueGold font-bold block">
-              {t.footer.registries}
-            </span>
             <div className="space-y-2 text-museum-charcoalLight">
-              <div>
-                <span className="text-[10px] font-mono text-museum-charcoalLight block">ORCID ID:</span>
-                <a
-                  href={`https://orcid.org/${scholarProfile.socials.orcid}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-museum-terracotta font-mono text-xs text-museum-charcoal font-semibold"
-                >
-                  {scholarProfile.socials.orcid}
-                </a>
-              </div>
               <div>
                 <span className="text-[10px] font-mono text-museum-charcoalLight block">ACADEMIC DESK:</span>
                 <Link
