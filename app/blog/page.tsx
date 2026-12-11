@@ -31,8 +31,23 @@ import {
   RefreshCw,
   ExternalLink,
   MessageCircle,
+  Upload,
 } from "lucide-react";
 import { BlogPost } from "@/lib/blog";
+
+function normalizeMediaUrl(url?: string): string {
+  if (!url) return "";
+  const trimmed = url.trim();
+  const driveFileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  if (driveFileMatch?.[1]) {
+    return `https://drive.google.com/uc?export=view&id=${driveFileMatch[1]}`;
+  }
+  const driveOpenMatch = trimmed.match(/drive\.google\.com\/open\?id=([^&]+)/);
+  if (driveOpenMatch?.[1]) {
+    return `https://drive.google.com/uc?export=view&id=${driveOpenMatch[1]}`;
+  }
+  return trimmed;
+}
 
 export default function BlogPage() {
   const { language } = useLanguage();
@@ -55,6 +70,8 @@ export default function BlogPage() {
   const [postMediaUrl, setPostMediaUrl] = useState("");
   const [postLocation, setPostLocation] = useState("Balasore Archival Center, Odisha");
   const [postTags, setPostTags] = useState("OdishaHistory, HistoricalArchives");
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [imageProcessing, setImageProcessing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -202,10 +219,67 @@ export default function BlogPage() {
     }
   };
 
+  // Admin: Handle Local Image File Upload (resizes & converts to data URL)
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert(isOdia ? "ଦୟାକରି ଏକ ବୈଧ ଛବି ଫାଇଲ୍ ଚୟନ କରନ୍ତୁ।" : "Please select a valid image file.");
+      return;
+    }
+
+    setImageProcessing(true);
+    setUploadedFileName(file.name);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const img = new window.Image();
+      img.onload = () => {
+        const maxDim = 1400;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          setPostMediaUrl(canvas.toDataURL("image/jpeg", 0.85));
+        } else {
+          setPostMediaUrl(result);
+        }
+        setImageProcessing(false);
+      };
+      img.onerror = () => {
+        setPostMediaUrl(result);
+        setImageProcessing(false);
+      };
+      img.src = result;
+    };
+    reader.onerror = () => {
+      setImageProcessing(false);
+      alert("Failed to read image file.");
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Admin: Create New Post
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!postTitle.trim() || !postCaption.trim()) return;
+    if (postType !== "text" && !postMediaUrl.trim()) {
+      alert(postType === "photo" ? "Please upload an image or provide an image URL." : "Please provide a video URL.");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -216,7 +290,7 @@ export default function BlogPage() {
           type: postType,
           title: postTitle,
           caption: postCaption,
-          mediaUrl: postMediaUrl,
+          mediaUrl: postType === "photo" ? normalizeMediaUrl(postMediaUrl) : postMediaUrl,
           location: postLocation,
           tags: postTags,
         }),
@@ -229,6 +303,7 @@ export default function BlogPage() {
         setPostTitle("");
         setPostCaption("");
         setPostMediaUrl("");
+        setUploadedFileName(null);
         showToast(isOdia ? "ନୂତନ ପୋଷ୍ଟ୍ ସଫଳତାର ସହ ପ୍ରକାଶିତ ହେଲା!" : "Dispatch published successfully to the social feed!");
       } else {
         alert(data.error || "Failed to publish post");
@@ -489,12 +564,10 @@ export default function BlogPage() {
                     className="relative w-full aspect-[4/3] sm:aspect-square bg-museum-charcoal overflow-hidden group select-none cursor-pointer"
                     onDoubleClick={() => handleDoubleTap(post.id)}
                   >
-                    <Image
-                      src={post.mediaUrl}
+                    <img
+                      src={normalizeMediaUrl(post.mediaUrl)}
                       alt={post.title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-102"
-                      unoptimized
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
                     />
 
                     {/* Animated Double-Tap Heart Overlay */}
@@ -735,27 +808,82 @@ export default function BlogPage() {
                 />
               </div>
 
-              {/* Media URL (If photo or video) */}
-              {postType !== "text" && (
+              {/* Media Upload / URL (If photo or video) */}
+              {postType === "photo" && (
+                <div className="space-y-3">
+                  <label className="block uppercase font-bold text-museum-charcoal">
+                    Upload Image or Paste URL *
+                  </label>
+
+                  {/* File Upload Dropzone */}
+                  <label className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed border-museum-stone hover:border-museum-terracotta rounded-xl bg-museum-parchment/60 cursor-pointer transition-colors text-center">
+                    <Upload className="w-5 h-5 text-museum-terracotta" />
+                    <span className="font-semibold text-museum-charcoal">
+                      {imageProcessing
+                        ? "Processing image..."
+                        : uploadedFileName
+                        ? `Selected: ${uploadedFileName}`
+                        : "Click to upload photo from your device (JPG, PNG, WEBP)"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageFileChange}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {/* Live Image Preview */}
+                  {postMediaUrl && (
+                    <div className="relative w-full h-44 rounded-xl overflow-hidden border border-museum-stone bg-museum-parchment">
+                      <img
+                        src={normalizeMediaUrl(postMediaUrl)}
+                        alt="Upload preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPostMediaUrl("");
+                          setUploadedFileName(null);
+                        }}
+                        className="absolute top-2 right-2 p-1.5 bg-black/70 text-white rounded-full hover:bg-red-700 transition-colors cursor-pointer"
+                        title="Remove image"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Optional URL input */}
+                  <div>
+                    <input
+                      type="text"
+                      value={postMediaUrl.startsWith("data:") ? "" : postMediaUrl}
+                      onChange={(e) => {
+                        setUploadedFileName(null);
+                        setPostMediaUrl(e.target.value);
+                      }}
+                      placeholder="Or paste image URL (https://...) or /images/odisha_bhubaneswar_lingaraj.jpg"
+                      className="w-full bg-museum-parchment border border-museum-stone rounded-xl p-3 text-museum-charcoal font-mono text-xs focus:border-museum-terracotta focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {postType === "video" && (
                 <div>
                   <label className="block uppercase font-bold text-museum-charcoal mb-1">
-                    {postType === "photo" ? "Image Path or Web URL *" : "Video Embed URL or MP4 URL *"}
+                    Video Embed URL or MP4 URL *
                   </label>
                   <input
                     type="text"
                     value={postMediaUrl}
                     onChange={(e) => setPostMediaUrl(e.target.value)}
-                    placeholder={
-                      postType === "photo"
-                        ? "/images/odisha_bhubaneswar_lingaraj_1789302971914.jpg or https://..."
-                        : "https://www.youtube.com/embed/... or /videos/field-doc.mp4"
-                    }
-                    className="w-full bg-museum-parchment border border-museum-stone rounded-xl p-3 text-sm text-museum-charcoal font-mono text-xs focus:border-museum-terracotta focus:outline-none"
+                    placeholder="https://www.youtube.com/embed/... or /videos/field-doc.mp4"
+                    className="w-full bg-museum-parchment border border-museum-stone rounded-xl p-3 text-museum-charcoal font-mono text-xs focus:border-museum-terracotta focus:outline-none"
                     required
                   />
-                  <span className="text-[10px] text-museum-charcoalLight mt-1 block">
-                    You can enter a local image path like <code>/images/...</code> or any web image URL.
-                  </span>
                 </div>
               )}
 

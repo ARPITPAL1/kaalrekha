@@ -84,6 +84,11 @@ export default function AboutPage() {
               </div>
 
               <div className="space-y-4 font-sans text-base sm:text-lg text-museum-charcoalLight leading-relaxed">
+                {!isOdia && (
+                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-museum-charcoal pt-2">
+                    A Journey of Knowledge, Leadership, and Dedication: The Story of Dr. Anjan Kumar Pal
+                  </h2>
+                )}
                 {(isOdia ? scholarProfile.fullBioOdia : scholarProfile.fullBio).map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}

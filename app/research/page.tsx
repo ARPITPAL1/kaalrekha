@@ -47,45 +47,6 @@ const initialPdfs: ResearchPdfItem[] = [
     driveUrl: "https://drive.google.com/file/d/1pal-balasore-education-1835-1947/view",
     uploadedAt: "Fakir Mohan University Ph.D. Dissertation Repository",
   },
-  {
-    id: "pdf-2",
-    title: "Colonial Policy and Vernacular Primary Schooling in Northern Odisha (1835–1905)",
-    category: "Educational Historiography & Vernacular Awakening",
-    year: "2022",
-    author: "Dr. Anjan Kumar Pal",
-    fileName: "dr-anjan-pal-colonial-policy-vernacular-education.pdf",
-    fileSize: "4.2 MB",
-    commentary:
-      "Peer-reviewed study examining the socio-economic transition from traditional indigenous village Pathasalas to grant-in-aid primary schools across coastal and northern Odisha.",
-    driveUrl: "https://drive.google.com/file/d/1pal-colonial-policy-vernacular-study/view",
-    uploadedAt: "Odisha History Congress Research Annals",
-  },
-  {
-    id: "pdf-3",
-    title: "The Role of Missionaries and Local Intelligentsia in Spreading English Education in Balasore (1854–1947)",
-    category: "Institutional History & Social Reform",
-    year: "2021",
-    author: "Dr. Anjan Kumar Pal",
-    fileName: "dr-anjan-pal-missionaries-intelligentsia-balasore.pdf",
-    fileSize: "5.1 MB",
-    commentary:
-      "Critical archival analysis of the American Baptist Foreign Mission Society in Balasore, Raja Baikuntha Nath De's patronage, and the expansion of secondary schooling.",
-    driveUrl: "https://drive.google.com/file/d/1pal-missionaries-balasore-education/view",
-    uploadedAt: "Indian Historical Studies Journal",
-  },
-  {
-    id: "pdf-4",
-    title: "Vyasakabi Fakir Mohan Senapati and the Educational Renaissance in Coastal Odisha",
-    category: "Odia Literature & Cultural Renaissance",
-    year: "2020",
-    author: "Dr. Anjan Kumar Pal",
-    fileName: "dr-anjan-pal-fakir-mohan-educational-renaissance.pdf",
-    fileSize: "3.7 MB",
-    commentary:
-      "Explores how Fakir Mohan Senapati's establishment of the Utkal Press in Balasore (1868) and vernacular school textbooks catalyzed public literacy and Odia identity.",
-    driveUrl: "https://drive.google.com/file/d/1pal-fakir-mohan-education-renaissance/view",
-    uploadedAt: "Fakir Mohan University Heritage Monographs",
-  },
 ];
 
 export default function ResearchPage() {

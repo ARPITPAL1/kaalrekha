@@ -35,7 +35,7 @@ const initialPosts: BlogPost[] = [
     title: "Epigraphic Inscriptions & Architectural Grandeur of Lingaraj & Prachi Valley",
     caption:
       "Field archival study documenting the 11th-century Kalingan deula architecture and stone epigraphs. The architectural geometry reflects profound astronomical alignments and maritime prosperity of the Somavamshi and Eastern Ganga dynasties. Every relief carved in sandstone reveals socio-religious life, naval expeditions, and the evolution of Proto-Odia scripts.\n\n#OdishaHeritage #Epigraphy #KalingaArchitecture #DrAnjanPal #HistoricalArchives",
-    mediaUrl: "/images/odisha_bhubaneswar_lingaraj_1789302971914.jpg",
+    mediaUrl: "/images/odisha_bhubaneswar_lingaraj.jpg",
     location: "Ekamra Kshetra & Prachi River Valley, Odisha",
     tags: ["OdishaHeritage", "Epigraphy", "KalingaArchitecture", "HistoricalArchives"],
     author: {
@@ -58,7 +58,7 @@ const initialPosts: BlogPost[] = [
     title: "Maritime Navigation Records: How Kalinga Sadhabas Crossed the Indian Ocean",
     caption:
       "Investigating ancient navigation treatises and nautical charts of coastal Odisha (Balasore, Pipili, Dhamra, and Chilika). The Boita Bandana traditions celebrate centuries of oceanic voyages connecting Odisha with Bali, Java, Sumatra, and Sri Lanka. Colonial gazetteers and Dutch trading company logs corroborate Balasore's status as a premier global maritime port from ancient times through the 18th century.\n\n#MaritimeHistory #KalingaSadhabas #BoitaBandana #AncientTrade #BalasoreHistory",
-    mediaUrl: "/images/ancient_kalinga_maritime_1789279186431.jpg",
+    mediaUrl: "/images/ancient_kalinga_maritime.jpg",
     location: "Ancient Port of Balasore & Subarnarekha Estuary",
     tags: ["MaritimeHistory", "KalingaSadhabas", "BoitaBandana", "BalasoreHistory"],
     author: {
@@ -123,9 +123,7 @@ const initialPosts: BlogPost[] = [
 ];
 
 const blogPosts = global.__historia_blog_posts ?? initialPosts;
-if (process.env.NODE_ENV !== "production") {
-  global.__historia_blog_posts = blogPosts;
-}
+global.__historia_blog_posts = blogPosts;
 
 export function getBlogPosts(includeHidden = false): BlogPost[] {
   if (includeHidden) {

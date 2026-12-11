@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import todayInHistoryCalendar from "@/data/todayInHistoryCalendar.json";
 
 interface HistoricalEvent {
   year: number | string;
@@ -8,102 +9,74 @@ interface HistoricalEvent {
   source?: string;
 }
 
-// Built-in verified historical calendar database for rich immediate fallback & instant latency
-const fallbackDateEvents: Record<string, HistoricalEvent[]> = {
-  default: [
-    {
-      year: "1947",
-      text: "Government of Independent India formally commenced integration of over 560 princely states under Sardar Vallabhbhai Patel.",
-      textOdia: "ସର୍ଦ୍ଦାର ବଲ୍ଲଭଭାଇ ପଟେଲଙ୍କ ନେତୃତ୍ୱରେ ୫୬୦ରୁ ଅଧିକ ଦେଶୀୟ ରାଜ୍ୟର ଭାରତ ସଙ୍ଘରେ ଐତିହାସିକ ମିଶ୍ରଣ ପ୍ରକ୍ରିୟା ଆରମ୍ଭ ହୋଇଥିଲା।",
-      category: "Indian History",
-    },
-    {
-      year: "1929",
-      text: "Jatin Das, legendary Indian freedom fighter and revolutionary, attained martyrdom after a 63-day hunger strike in Lahore Central Jail.",
-      textOdia: "ଲାହୋର ସେଣ୍ଟ୍ରାଲ ଜେଲରେ ୬୩ ଦିନର ଐତିହାସିକ ଅନଶନ ପରେ ମହାନ ସ୍ୱାଧୀନତା ସଂଗ୍ରାମୀ ଯତୀନ ଦାସ ଶହୀଦ ହୋଇଥିଲେ।",
-      category: "Freedom Struggle",
-    },
-    {
-      year: "1948",
-      text: "Operation Polo commenced: Indian armed forces initiated the police action to integrate Hyderabad State into the Indian Union.",
-      textOdia: "ଅପରେସନ ପୋଲୋ ଆରମ୍ଭ: ହାଇଦ୍ରାବାଦ ରାଜ୍ୟକୁ ଭାରତ ସଙ୍ଘରେ ମିଶ୍ରଣ କରିବା ପାଇଁ ଭାରତୀୟ ସେନାର ଐତିହାସିକ ଅଭିଯାନ।",
-      category: "Modern India",
-    },
-    {
-      year: "261 BCE",
-      text: "The historic Kalinga War along the Daya river in Odisha led to Emperor Ashoka embracing Buddhism and Ahimsa (non-violence).",
-      textOdia: "ଓଡ଼ିଶାର ଦୟା ନଦୀ କୂଳରେ ଐତିହାସିକ କଳିଙ୍ଗ ଯୁଦ୍ଧ ପରେ ସମ୍ରାଟ ଅଶୋକ ଚଣ୍ଡାଶୋକରୁ ଧର୍ମାଶୋକରେ ରୂପାନ୍ତରିତ ହୋଇଥିଲେ।",
-      category: "Ancient Odisha & India",
-    },
-    {
-      year: "1817",
-      text: "Baxi Jagabandhu and Paika warriors of Khurda led the first organized armed uprising against British East India Company rule.",
-      textOdia: "ବକ୍ସି ଜଗବନ୍ଧୁଙ୍କ ନେତୃତ୍ୱରେ ଖୋର୍ଦ୍ଧାର ପାଇକ ଯୋଦ୍ଧାମାନେ ବ୍ରିଟିଶ ଇଷ୍ଟ ଇଣ୍ଡିଆ କମ୍ପାନୀ ବିରୁଦ୍ଧରେ ପ୍ରଥମ ସଶସ୍ତ୍ର ମହାସଂଗ୍ରାମ କରିଥିଲେ।",
-      category: "Paika Rebellion",
-    }
-  ]
-};
+const calendarData = todayInHistoryCalendar as Record<string, HistoricalEvent[]>;
 
 export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const now = new Date();
+  const monthNum = Math.min(12, Math.max(1, parseInt(searchParams.get("month") || String(now.getMonth() + 1), 10) || now.getMonth() + 1));
+  const dayNum = Math.min(31, Math.max(1, parseInt(searchParams.get("day") || String(now.getDate()), 10) || now.getDate()));
+
+  const month = String(monthNum).padStart(2, "0");
+  const day = String(dayNum).padStart(2, "0");
+  const dateKey = `${month}-${day}`;
+
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+  const dateFormatted = `${monthNames[monthNum - 1]} ${dayNum}`;
+
+  const fallbackForDate = calendarData[dateKey] || [];
+
+  // Try live fetch from Wikipedia On-This-Day API (selected curated historical events)
   try {
-    const { searchParams } = new URL(request.url);
-    const now = new Date();
-    const month = searchParams.get("month") || String(now.getMonth() + 1).padStart(2, "0");
-    const day = searchParams.get("day") || String(now.getDate()).padStart(2, "0");
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const monthName = monthNames[parseInt(month, 10) - 1] || "September";
-    const dateFormatted = `${monthName} ${parseInt(day, 10)}`;
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/${month}/${day}`, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "Kaalrekha-History-Archive/1.0 (academic-research)",
+      },
+      next: { revalidate: 3600 },
+    });
+    clearTimeout(timeoutId);
 
-    let fetchedEvents: HistoricalEvent[] = [];
+    if (res.ok) {
+      const data = await res.json();
+      const rawEvents = Array.isArray(data?.selected) ? data.selected : [];
+      const liveEvents: HistoricalEvent[] = rawEvents
+        .slice(0, 7)
+        .map((ev: { year?: number; text?: string }) => ({
+          year: ev.year !== undefined ? (ev.year >= 0 ? String(ev.year) : `${Math.abs(ev.year)} BCE`) : "Historical",
+          text: (ev.text || "").trim(),
+          category: "Verified Historical Record",
+          source: "Wikipedia Live On-This-Day Archive",
+        }))
+        .filter((ev: HistoricalEvent) => ev.text.length > 0);
 
-    // Try live fetch from Wikipedia onthisday API with short timeout
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`, {
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "Kaalrekha-History-Archive/1.0 (academic-research)",
-        },
-        next: { revalidate: 3600 },
-      });
-      clearTimeout(timeoutId);
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data && Array.isArray(data.events)) {
-          fetchedEvents = data.events.slice(0, 8).map((ev: { year: number; text: string; pages?: Array<{ titles?: { display?: string } }> }) => ({
-            year: ev.year,
-            text: ev.text,
-            category: "World & Regional History",
-            source: "Wikipedia Live On-This-Day Archive",
-          }));
-        }
+      if (liveEvents.length > 0) {
+        return NextResponse.json({
+          success: true,
+          date: dateFormatted,
+          day: dayNum,
+          month: monthNum,
+          events: liveEvents,
+          timestamp: new Date().toISOString(),
+        });
       }
-    } catch {
-      // If live internet fetch timed out or offline, use verified built-in dataset
     }
-
-    // Combine with verified Indian & Odishan milestone events
-    const combinedEvents = [...fallbackDateEvents.default, ...fetchedEvents];
-
-    return NextResponse.json({
-      success: true,
-      date: dateFormatted,
-      day: parseInt(day, 10),
-      month: parseInt(month, 10),
-      events: combinedEvents.slice(0, 7),
-      timestamp: new Date().toISOString(),
-    });
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Error fetching historical events";
-    return NextResponse.json({
-      success: true,
-      date: "September 13",
-      events: fallbackDateEvents.default,
-      error: msg,
-    });
+  } catch {
+    // Fall back to the verified 366-day local calendar for this exact date
   }
+
+  return NextResponse.json({
+    success: true,
+    date: dateFormatted,
+    day: dayNum,
+    month: monthNum,
+    events: fallbackForDate,
+    timestamp: new Date().toISOString(),
+  });
 }
