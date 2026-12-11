@@ -35,8 +35,14 @@ import {
   Image as ImageIcon,
   Video as VideoIcon,
   Send,
+  Power,
+  LogOut,
+  Edit3,
+  Upload,
 } from "lucide-react";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+import SiteContentManager from "@/components/admin/SiteContentManager";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { Publication } from "@/data/publications";
 import { BlogPost } from "@/lib/blog";
 
@@ -122,8 +128,11 @@ export default function AdminPage() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Active Admin Tab: "LOG_BOOK" | "VISITOR_LOGBOOK" | "BLOG_MANAGER" | "ADD_RESEARCH" | "OVERVIEW"
-  const [activeTab, setActiveTab] = useState<"LOG_BOOK" | "VISITOR_LOGBOOK" | "BLOG_MANAGER" | "ADD_RESEARCH" | "OVERVIEW">("LOG_BOOK");
+  // Active Admin Tab: "LOG_BOOK" | "VISITOR_LOGBOOK" | "BLOG_MANAGER" | "CONTENT_CMS" | "ADD_RESEARCH" | "OVERVIEW"
+  const [activeTab, setActiveTab] = useState<"LOG_BOOK" | "VISITOR_LOGBOOK" | "BLOG_MANAGER" | "CONTENT_CMS" | "ADD_RESEARCH" | "OVERVIEW">("CONTENT_CMS");
+  const { config: siteConfig, refreshConfig } = useSiteContent();
+  const [togglingOffline, setTogglingOffline] = useState(false);
+  const [offlineMsgDraft, setOfflineMsgDraft] = useState("");
 
   // Log Book Data & Filter States
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -214,6 +223,77 @@ export default function AdminPage() {
       fetchAdminBlogPosts();
     }
   }, [session]);
+
+  useEffect(() => {
+    setOfflineMsgDraft(siteConfig.offlineMessage || "");
+  }, [siteConfig.offlineMessage]);
+
+  const handleToggleWebsiteOffline = async () => {
+    setTogglingOffline(true);
+    try {
+      const res = await fetch("/api/admin/site-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "toggleOffline",
+          isOffline: !siteConfig.isOffline,
+          offlineMessage: offlineMsgDraft,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        await refreshConfig();
+      } else {
+        alert(data.error || "Failed to update website status.");
+      }
+    } catch {
+      alert("Network error while updating website status.");
+    } finally {
+      setTogglingOffline(false);
+    }
+  };
+
+  const handleAdminLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setSession(null);
+    window.location.reload();
+  };
+
+  const handleAdminBlogImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const img = new window.Image();
+      img.onload = () => {
+        const maxDim = 1400;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          setNewBlogMediaUrl(canvas.toDataURL("image/jpeg", 0.85));
+        } else {
+          setNewBlogMediaUrl(result);
+        }
+      };
+      img.onerror = () => setNewBlogMediaUrl(result);
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Handle Admin Publishing Blog Post
   const handleAdminCreateBlog = async (e: React.FormEvent) => {
@@ -527,11 +607,72 @@ export default function AdminPage() {
             </h1>
             <p className="text-xs sm:text-sm font-sans text-museum-charcoalLight">
               Logged in as: <span className="font-mono font-bold text-museum-charcoal">{session.name}</span> ({session.email})
+              <span className="ml-2 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">
+                PERSISTENT SESSION ACTIVE
+              </span>
             </p>
           </div>
 
-          {/* Quick Tab Selector */}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* One-Click Website Offline / Online Button */}
+            <button
+              onClick={handleToggleWebsiteOffline}
+              disabled={togglingOffline}
+              className={`px-4 py-2.5 rounded-xl text-xs font-mono font-bold uppercase flex items-center gap-2 transition-all cursor-pointer shadow-sm ${
+                siteConfig.isOffline
+                  ? "bg-emerald-700 hover:bg-emerald-800 text-white"
+                  : "bg-red-700 hover:bg-red-800 text-white"
+              }`}
+            >
+              <Power className="w-4 h-4" />
+              <span>
+                {togglingOffline
+                  ? "Updating..."
+                  : siteConfig.isOffline
+                  ? "Website Offline — Bring Back Online"
+                  : "Take Website Offline (1-Click)"}
+              </span>
+            </button>
+
+            <button
+              onClick={handleAdminLogout}
+              className="px-4 py-2.5 rounded-xl text-xs font-mono font-bold uppercase bg-museum-ivory border border-museum-stone hover:border-red-600 text-museum-charcoal hover:text-red-700 flex items-center gap-2 transition-all cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Offline Banner + Quick Tab Selector */}
+        <div className="max-w-7xl mx-auto mt-6 space-y-4">
+          {siteConfig.isOffline && (
+            <div className="p-4 bg-red-50 border border-red-300 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-red-900">
+              <div className="font-mono font-bold">
+                WEBSITE IS CURRENTLY OFFLINE FOR ALL PUBLIC VISITORS. Only /admin and /onboarding remain accessible until you bring it back online.
+              </div>
+              <button
+                onClick={handleToggleWebsiteOffline}
+                className="px-4 py-2 bg-emerald-700 text-white rounded-xl font-mono font-bold uppercase cursor-pointer shrink-0"
+              >
+                Bring Website Online Now
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2 bg-museum-ivory p-1.5 rounded-xl border border-museum-stone">
+            <button
+              onClick={() => setActiveTab("CONTENT_CMS")}
+              className={`px-4 py-2.5 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-2 cursor-pointer ${
+                activeTab === "CONTENT_CMS"
+                  ? "bg-museum-terracotta text-white shadow-xs"
+                  : "text-museum-charcoal hover:bg-museum-parchment"
+              }`}
+            >
+              <Edit3 className="w-4 h-4" />
+              <span>ALL PAGES &amp; CONTENT</span>
+            </button>
+
             <button
               onClick={() => setActiveTab("LOG_BOOK")}
               className={`px-4 py-2.5 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-2 cursor-pointer ${
@@ -593,6 +734,9 @@ export default function AdminPage() {
 
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-12 space-y-8">
+        {/* TAB 0: FULL SITE CONTENT MANAGER (ALL PAGES & SECTIONS) */}
+        {activeTab === "CONTENT_CMS" && <SiteContentManager />}
+
         {/* TAB 1: LOG BOOK (Enquiries & Visitor Registry with Date & Time) */}
         {activeTab === "LOG_BOOK" && (
           <div className="space-y-6">
@@ -1107,17 +1251,29 @@ export default function AdminPage() {
                     <label className="block uppercase font-bold text-museum-charcoal mb-1">
                       {newBlogType === "photo" ? "Image Path or Web Image URL *" : "Video Embed URL or MP4 URL *"}
                     </label>
+                    {newBlogType === "photo" && (
+                      <label className="mb-2 flex items-center justify-center gap-2 p-3 border-2 border-dashed border-museum-stone hover:border-museum-terracotta rounded-xl bg-museum-ivory cursor-pointer text-xs font-mono font-semibold">
+                        <Upload className="w-4 h-4 text-museum-terracotta" />
+                        <span>Upload Photo From Device (JPG, PNG, WEBP)</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAdminBlogImageFile}
+                          className="hidden"
+                        />
+                      </label>
+                    )}
                     <input
                       type="text"
-                      value={newBlogMediaUrl}
+                      value={newBlogMediaUrl.startsWith("data:") ? "" : newBlogMediaUrl}
                       onChange={(e) => setNewBlogMediaUrl(e.target.value)}
                       placeholder={
                         newBlogType === "photo"
-                          ? "/images/odisha_bhubaneswar_lingaraj_1789302971914.jpg or https://..."
+                          ? "Or paste image URL (https://...) or /images/odisha_bhubaneswar_lingaraj.jpg"
                           : "https://www.youtube.com/embed/... or /videos/research.mp4"
                       }
                       className="w-full bg-museum-ivory border border-museum-stone rounded-xl p-3 text-sm text-museum-charcoal font-mono text-xs focus:border-museum-terracotta focus:outline-none"
-                      required
+                      required={!newBlogMediaUrl}
                     />
                     <span className="text-[10px] text-museum-charcoalLight mt-1 block">
                       Local image files in <code>/images/...</code> or valid web URLs are supported.

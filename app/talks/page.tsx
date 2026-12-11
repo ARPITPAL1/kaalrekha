@@ -4,6 +4,7 @@ import Link from "next/link";
 import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/ui/Footer";
 import { Mic, Tv, Video, Calendar, MapPin, ExternalLink, ArrowRight } from "lucide-react";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface MediaItem {
   id: string;
@@ -69,6 +70,9 @@ const mediaItems: MediaItem[] = [
 ];
 
 export default function TalksPage() {
+  const { config, getText } = useSiteContent();
+  const activeMediaItems = Array.isArray(config.customTalks) ? config.customTalks : mediaItems;
+
   return (
     <div className="min-h-screen w-full bg-archive-darkest text-vellum selection:bg-crimson-historical selection:text-vellum">
       <Navbar />
@@ -78,16 +82,18 @@ export default function TalksPage() {
         <div className="max-w-7xl mx-auto">
           <span className="text-[10px] font-sans font-medium uppercase tracking-[0.25em] text-antique-gold flex items-center gap-2 mb-4">
             <span className="w-4 h-[1px] bg-antique-gold" />
-            PUBLIC SCHOLARSHIP
+            {getText("talks.badge", "PUBLIC SCHOLARSHIP")}
           </span>
 
           <h1 className="font-editorial text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-vellum font-normal leading-[0.95] max-w-4xl">
-            Talks & <br />
-            <span className="italic text-antique-gold font-light">Broadcast Media</span>
+            {getText("talks.title", "Talks & Broadcast Media")}
           </h1>
 
           <p className="font-editorial text-xl sm:text-2xl text-vellum-muted font-light max-w-2xl mt-6 leading-relaxed">
-            International conference keynotes, documentary appearances, and public historical audio broadcasts translating epigraphic discovery into popular engagement.
+            {getText(
+              "talks.subtitle",
+              "Academic lectures, historical discussions, and public educational broadcasts."
+            )}
           </p>
         </div>
       </section>
@@ -95,7 +101,7 @@ export default function TalksPage() {
       {/* Media Grid */}
       <section className="py-20 px-6 md:px-12 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {mediaItems.map((item) => (
+          {activeMediaItems.map((item) => (
             <div
               key={item.id}
               className="bg-archive-dark border border-archive-border hover:border-antique-gold/40 p-8 md:p-10 rounded-xl flex flex-col justify-between transition-all duration-300 shadow-xl"

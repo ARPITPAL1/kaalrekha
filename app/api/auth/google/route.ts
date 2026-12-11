@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60, // 7 days session
+      maxAge: session.isAdmin ? 365 * 24 * 60 * 60 : 7 * 24 * 60 * 60, // Admin stays logged in until explicit logout
       path: "/",
     });
 

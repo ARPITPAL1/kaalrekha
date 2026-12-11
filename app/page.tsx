@@ -11,6 +11,7 @@ import TodayInHistory from "@/components/timeline/TodayInHistory";
 import PlacesMap from "@/components/map/PlacesMap";
 import { scholarProfile } from "@/data/scholarProfile";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 import {
   ArrowRight,
   BookOpen,
@@ -26,6 +27,7 @@ import {
 
 export default function HomePage() {
   const { t, language } = useLanguage();
+  const { getText } = useSiteContent();
   const isOdia = language === "or";
   const [activeEraIndex, setActiveEraIndex] = useState(0);
 
@@ -162,12 +164,18 @@ export default function HomePage() {
                   <span className="text-museum-terracotta font-mono font-semibold">{t.spotlightSection.panorama360}</span>
                 </div>
                 <h3 className="font-serif text-3xl sm:text-4xl font-bold text-museum-charcoal">
-                  {isOdia ? "ଭାରତ ଓ ଓଡ଼ିଶାର ସମ୍ପୂର୍ଣ୍ଣ ଐତିହାସିକ ଅଭିଲେଖାଗାର" : "Complete History of India & Odisha"}
+                  {getText(
+                    "home.spotlight.title",
+                    isOdia ? "ଭାରତ ଓ ଓଡ଼ିଶାର ସମ୍ପୂର୍ଣ୍ଣ ଐତିହାସିକ ଅଭିଲେଖାଗାର" : "Complete History of India & Odisha"
+                  )}
                 </h3>
                 <p className="font-sans text-base text-museum-charcoalLight leading-relaxed max-w-3xl">
-                  {isOdia
-                    ? "ପ୍ରାଗୈତିହାସିକ ଯୁଗଠାରୁ ଆରମ୍ଭ କରି ସିନ୍ଧୁ ସଭ୍ୟତା, ମୌର୍ଯ୍ୟ, ଗୁପ୍ତ, ମୋଗଲ, ମରାଠା ଏବଂ ସ୍ୱାଧୀନତା ସଂଗ୍ରାମ ସହିତ ପ୍ରାଚୀନ କଳିଙ୍ଗ, ଖାରବେଳ, ଗଙ୍ଗ, ଗଜପତି, ଜଗନ୍ନାଥ ସଂସ୍କୃତି ଓ ୧୮୧୭ ପାଇକ ବିଦ୍ରୋହର ବିସ୍ତୃତ ତଥ୍ୟ। କୋଣାର୍କ ଓ ତାଜମହଲର ୩୬୦° ଗୁଗଲ୍ ଷ୍ଟ୍ରିଟ୍ ଭ୍ୟୁ ଅନୁଭବ କରନ୍ତୁ।"
-                    : "Exhaustive documentation spanning from prehistoric India and the Indus Valley to the Maurya, Gupta, Mughal, and Maratha empires, alongside Ancient Kalinga, Kharavela, Eastern Gangas, Gajapatis, Jagannath culture, and the 1817 Paika Rebellion. Features 360° Google Maps Street Views."}
+                  {getText(
+                    "home.spotlight.desc",
+                    isOdia
+                      ? "ପ୍ରାଗୈତିହାସିକ ଯୁଗଠାରୁ ଆରମ୍ଭ କରି ସିନ୍ଧୁ ସଭ୍ୟତା, ମୌର୍ଯ୍ୟ, ଗୁପ୍ତ, ମୋଗଲ, ମରାଠା ଏବଂ ସ୍ୱାଧୀନତା ସଂଗ୍ରାମ ସହିତ ପ୍ରାଚୀନ କଳିଙ୍ଗ, ଖାରବେଳ, ଗଙ୍ଗ, ଗଜପତି, ଜଗନ୍ନାଥ ସଂସ୍କୃତି ଓ ୧୮୧୭ ପାଇକ ବିଦ୍ରୋହର ବିସ୍ତୃତ ତଥ୍ୟ। କୋଣାର୍କ ଓ ତାଜମହଲର ୩୬୦° ଗୁଗଲ୍ ଷ୍ଟ୍ରିଟ୍ ଭ୍ୟୁ ଅନୁଭବ କରନ୍ତୁ।"
+                      : "Exhaustive documentation spanning from prehistoric India and the Indus Valley to the Maurya, Gupta, Mughal, and Maratha empires, alongside Ancient Kalinga, Kharavela, Eastern Gangas, Gajapatis, Jagannath culture, and the 1817 Paika Rebellion. Features 360° Google Maps Street Views."
+                  )}
                 </p>
                 <div className="pt-2">
                   <Link
@@ -208,11 +216,10 @@ export default function HomePage() {
             {/* Portrait Photography */}
             <div className="lg:col-span-5 relative">
               <div className="relative aspect-[3/4] w-full max-w-md mx-auto rounded-2xl overflow-hidden border border-museum-stone shadow-md">
-                <Image
-                  src="/images/dr_anjan_kumar_pal_portrait.jpg"
-                  alt={scholarProfile.name}
-                  fill
-                  className="object-cover object-top filter contrast-[1.03]"
+                <img
+                  src={getText("home.about.image", "/images/dr_anjan_kumar_pal_portrait.jpg")}
+                  alt={getText("home.about.name", scholarProfile.name)}
+                  className="w-full h-full object-cover object-top filter contrast-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-museum-charcoal/40 via-transparent to-transparent opacity-60" />
               </div>
@@ -225,29 +232,38 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6">
               <span className="text-xs font-sans font-semibold uppercase tracking-widest text-museum-terracotta flex items-center gap-2">
                 <span className="w-4 h-[2px] bg-museum-terracotta" />
-                {t.aboutSection.badge}
+                {getText("home.about.badge", t.aboutSection.badge)}
               </span>
 
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-museum-charcoal font-bold leading-tight">
-                {isOdia ? t.hero.scholarName : scholarProfile.name}
+                {getText("home.about.name", isOdia ? t.hero.scholarName : scholarProfile.name)}
               </h2>
 
               <p className="font-serif text-lg text-museum-terracotta italic font-normal">
-                {isOdia
-                  ? "ମହାବିଦ୍ୟାଳୟ ଅଧ୍ୟକ୍ଷ, ଐତିହାସିକ ଓ ପିଏଚ୍.ଡି. ଗବେଷକ — ଉଚ୍ଚଶିକ୍ଷା ଓ ଐତିହାସିକ ଗବେଷଣା ପ୍ରତି ସମର୍ପିତ।"
-                  : "College Principal, Historian & Ph.D. Scholar — Dedicated to Higher Education and Historical Research."}
+                {getText(
+                  "home.about.role",
+                  isOdia
+                    ? "ମହାବିଦ୍ୟାଳୟ ଅଧ୍ୟକ୍ଷ, ଐତିହାସିକ ଓ ପିଏଚ୍.ଡି. ଗବେଷକ — ଉଚ୍ଚଶିକ୍ଷା ଓ ଐତିହାସିକ ଗବେଷଣା ପ୍ରତି ସମର୍ପିତ।"
+                    : "College Principal, Historian & Ph.D. Scholar — Dedicated to Higher Education and Historical Research."
+                )}
               </p>
 
               <div className="space-y-4 font-sans text-base text-museum-charcoalLight leading-relaxed">
                 <p>
-                  {isOdia
-                    ? "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲ ଉତ୍କଳ ବିଶ୍ୱବିଦ୍ୟାଳୟରୁ ସ୍ନାତକୋତ୍ତର (Master’s) ଡିଗ୍ରୀ ଏବଂ ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱରରୁ ପିଏଚ୍.ଡି. (Ph.D.) ଉପାଧି ଲାଭ କରିଛନ୍ତି। ତାଙ୍କର ଗବେଷଣା ୧୮୩୫ ରୁ ୧୯୪୭ ଖ୍ରୀଷ୍ଟାବ୍ଦ ପର୍ଯ୍ୟନ୍ତ ବାଲେଶ୍ୱର ଜିଲ୍ଲାରେ ଶିକ୍ଷାର ବିକାଶ ଏବଂ ଆଞ୍ଚଳିକ ଅଭିଲେଖାଗାର ଇତିହାସ ଉପରେ ଆଧାରିତ।"
-                    : "Dr. Anjan Kumar Pal earned his Master's degree from Utkal University and subsequently completed his Doctor of Philosophy (Ph.D.) from Fakir Mohan University, Balasore. His doctoral scholarship examines the growth of education in Balasore district from 1835 to 1947 AD, bridging archival historiography with regional educational heritage."}
+                  {getText(
+                    "home.about.para1",
+                    isOdia
+                      ? "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲ ଉତ୍କଳ ବିଶ୍ୱବିଦ୍ୟାଳୟରୁ ସ୍ନାତକୋତ୍ତର (Master’s) ଡିଗ୍ରୀ ଏବଂ ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱରରୁ ପିଏଚ୍.ଡି. (Ph.D.) ଉପାଧି ଲାଭ କରିଛନ୍ତି। ତାଙ୍କର ଗବେଷଣା ୧୮୩୫ ରୁ ୧୯୪୭ ଖ୍ରୀଷ୍ଟାବ୍ଦ ପର୍ଯ୍ୟନ୍ତ ବାଲେଶ୍ୱର ଜିଲ୍ଲାରେ ଶିକ୍ଷାର ବିକାଶ ଏବଂ ଆଞ୍ଚଳିକ ଅଭିଲେଖାଗାର ଇତିହାସ ଉପରେ ଆଧାରିତ।"
+                      : "Dr. Anjan Kumar Pal earned his Master's degree from Utkal University and subsequently completed his Doctor of Philosophy (Ph.D.) from Fakir Mohan University, Balasore. His doctoral scholarship examines the growth of education in Balasore district from 1835 to 1947 AD, bridging archival historiography with regional educational heritage."
+                  )}
                 </p>
                 <p>
-                  {isOdia
-                    ? "ସେ ତାଙ୍କର ସମ୍ପୂର୍ଣ୍ଣ କର୍ମମୟ ଜୀବନ ଶିକ୍ଷାର ପ୍ରସାର ଓ ଉନ୍ନତି ପାଇଁ ଉତ୍ସର୍ଗ କରିଛନ୍ତି। ବର୍ତ୍ତମାନ ସେ ଏକ ମହାବିଦ୍ୟାଳୟର ଅଧ୍ୟକ୍ଷ (Principal) ଭାବେ କାର୍ଯ୍ୟରତ ରହି ଛାତ୍ରଛାତ୍ରୀମାନଙ୍କୁ ମାର୍ଗଦର୍ଶନ କରିବା ସହ ଶୈକ୍ଷିକ ଉତ୍କର୍ଷତା ଏବଂ ଇତିହାସ ଅଧ୍ୟୟନକୁ ଆଗେଇ ନେଉଛନ୍ତି।"
-                    : "Having dedicated his entire career to the advancement of education, he serves as the Principal of a college, mentoring generations of students while fostering academic excellence, institutional leadership, and a deep appreciation for history."}
+                  {getText(
+                    "home.about.para2",
+                    isOdia
+                      ? "ସେ ତାଙ୍କର ସମ୍ପୂର୍ଣ୍ଣ କର୍ମମୟ ଜୀବନ ଶିକ୍ଷାର ପ୍ରସାର ଓ ଉନ୍ନତି ପାଇଁ ଉତ୍ସର୍ଗ କରିଛନ୍ତି। ବର୍ତ୍ତମାନ ସେ ଏକ ମହାବିଦ୍ୟାଳୟର ଅଧ୍ୟକ୍ଷ (Principal) ଭାବେ କାର୍ଯ୍ୟରତ ରହି ଛାତ୍ରଛାତ୍ରୀମାନଙ୍କୁ ମାର୍ଗଦର୍ଶନ କରିବା ସହ ଶୈକ୍ଷିକ ଉତ୍କର୍ଷତା ଏବଂ ଇତିହାସ ଅଧ୍ୟୟନକୁ ଆଗେଇ ନେଉଛନ୍ତି।"
+                      : "Having dedicated his entire career to the advancement of education, he serves as the Principal of a college, mentoring generations of students while fostering academic excellence, institutional leadership, and a deep appreciation for history."
+                  )}
                 </p>
               </div>
 
@@ -276,16 +292,18 @@ export default function HomePage() {
       <section className="relative w-full py-28 px-4 sm:px-6 lg:px-12 bg-museum-parchment/70 border-t border-museum-stone text-center overflow-hidden">
         <div className="max-w-4xl mx-auto space-y-8 relative z-10">
           <span className="text-xs font-mono uppercase tracking-widest text-museum-terracotta font-semibold block">
-            {t.portalSection.badge}
+            {getText("home.portal.badge", t.portalSection.badge)}
           </span>
 
           <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-museum-charcoal leading-[1.05] tracking-tight">
-            {t.portalSection.headingMain} <br />
-            <span className="italic text-museum-terracotta font-serif">{t.portalSection.headingItalic}</span>
+            {getText("home.portal.headingMain", t.portalSection.headingMain)} <br />
+            <span className="italic text-museum-terracotta font-serif">
+              {getText("home.portal.headingItalic", t.portalSection.headingItalic)}
+            </span>
           </h2>
 
           <p className="font-sans text-base text-museum-charcoalLight max-w-2xl mx-auto leading-relaxed">
-            {t.portalSection.subhead}
+            {getText("home.portal.subhead", t.portalSection.subhead)}
           </p>
 
           <div className="pt-4">

@@ -3,6 +3,11 @@ import { Cormorant_Garamond, Cinzel, Inter } from "next/font/google";
 import "./globals.css";
 import AmbientAudio from "@/components/ui/AmbientAudio";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { SiteContentProvider } from "@/context/SiteContentContext";
+import SiteStatusGate from "@/components/ui/SiteStatusGate";
+import { getSiteConfig } from "@/lib/siteConfig";
+
+export const dynamic = "force-dynamic";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -56,15 +61,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialConfig = getSiteConfig();
+
   return (
     <html lang="or" className={`${cormorant.variable} ${cinzel.variable} ${inter.variable}`}>
       <body className="bg-museum-ivory text-museum-charcoal antialiased selection:bg-museum-terracotta selection:text-white">
         <LanguageProvider>
-          {/* Ambient Soundscape Controller (Muted by default) */}
-          <AmbientAudio />
+          <SiteContentProvider initialConfig={initialConfig}>
+            {/* Ambient Soundscape Controller (Muted by default) */}
+            <AmbientAudio />
 
-          {/* Page Content */}
-          {children}
+            {/* Site Offline Gate + Page Content */}
+            <SiteStatusGate>{children}</SiteStatusGate>
+          </SiteContentProvider>
         </LanguageProvider>
       </body>
     </html>

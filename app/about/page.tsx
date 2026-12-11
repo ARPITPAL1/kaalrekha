@@ -18,10 +18,18 @@ import {
   Scroll,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 export default function AboutPage() {
   const { language } = useLanguage();
+  const { config, getText } = useSiteContent();
   const isOdia = language === "or";
+  const bioParagraphs =
+    !isOdia && Array.isArray(config.customBioParagraphs)
+      ? config.customBioParagraphs
+      : isOdia
+      ? scholarProfile.fullBioOdia
+      : scholarProfile.fullBio;
 
   return (
     <div className="min-h-screen w-full bg-museum-ivory text-museum-charcoal selection:bg-museum-terracotta selection:text-white">
@@ -58,15 +66,15 @@ export default function AboutPage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#8A3324]/10 border border-[#8A3324]/20 rounded-full text-xs font-mono uppercase tracking-wider text-[#8A3324] font-semibold">
                 <span className="w-2 h-2 rounded-full bg-[#8A3324]" />
-                <span>{isOdia ? "ଐତିହାସିକ ଓ ଗବେଷକ ପରିଚୟ" : "ACADEMIC & SCHOLAR PROFILE"}</span>
+                <span>{getText("about.badge", isOdia ? "ଐତିହାସିକ ଓ ଗବେଷକ ପରିଚୟ" : "ACADEMIC & SCHOLAR PROFILE")}</span>
               </div>
 
               <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl text-museum-charcoal font-bold leading-[1.08]">
-                {isOdia ? scholarProfile.nameOdia : scholarProfile.name}
+                {getText("about.name", isOdia ? scholarProfile.nameOdia : scholarProfile.name)}
               </h1>
 
               <p className="font-serif text-xl sm:text-2xl text-[#8A3324] italic font-medium">
-                {isOdia ? scholarProfile.fieldOdia : scholarProfile.field}
+                {getText("about.field", isOdia ? scholarProfile.fieldOdia : scholarProfile.field)}
               </p>
 
               {/* PhD Dissertation Feature Callout Box */}
@@ -76,20 +84,23 @@ export default function AboutPage() {
                   <span>{isOdia ? "ପିଏଚ୍.ଡି ଗବେଷଣା ନିବନ୍ଧ (DOCTORAL DISSERTATION)" : "DOCTORAL DISSERTATION · PH.D."}</span>
                 </div>
                 <h3 className="font-serif text-lg sm:text-xl font-bold text-museum-charcoal">
-                  &ldquo;{scholarProfile.phdTopic}&rdquo;
+                  &ldquo;{getText("about.phdTopic", scholarProfile.phdTopic)}&rdquo;
                 </h3>
                 <p className="text-xs font-mono text-museum-charcoalLight">
-                  {scholarProfile.phdUniversity}
+                  {getText("about.phdUniversity", scholarProfile.phdUniversity)}
                 </p>
               </div>
 
               <div className="space-y-4 font-sans text-base sm:text-lg text-museum-charcoalLight leading-relaxed">
                 {!isOdia && (
                   <h2 className="font-serif text-xl sm:text-2xl font-bold text-museum-charcoal pt-2">
-                    A Journey of Knowledge, Leadership, and Dedication: The Story of Dr. Anjan Kumar Pal
+                    {getText(
+                      "about.storyTitle",
+                      "A Journey of Knowledge, Leadership, and Dedication: The Story of Dr. Anjan Kumar Pal"
+                    )}
                   </h2>
                 )}
-                {(isOdia ? scholarProfile.fullBioOdia : scholarProfile.fullBio).map((paragraph, idx) => (
+                {bioParagraphs.map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
               </div>

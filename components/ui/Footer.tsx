@@ -4,9 +4,11 @@ import Link from "next/link";
 import { scholarProfile } from "@/data/scholarProfile";
 import { Landmark } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 export default function Footer() {
   const { t, language } = useLanguage();
+  const { getText } = useSiteContent();
   const isOdia = language === "or";
 
   return (
@@ -20,17 +22,17 @@ export default function Footer() {
                 <Landmark className="w-4 h-4" />
               </div>
               <span className="font-serif text-2xl font-bold tracking-widest text-museum-charcoal">
-                KAALREKHA (କାଳରେଖା)
+                {getText("footer.brandTitle", "KAALREKHA (କାଳରେଖା)")}
               </span>
             </div>
             <p className="font-serif text-lg text-museum-charcoal font-medium">
-              {isOdia ? scholarProfile.nameOdia : scholarProfile.name}
+              {getText("footer.scholarName", isOdia ? scholarProfile.nameOdia : scholarProfile.name)}
             </p>
             <p className="text-xs text-museum-charcoalLight font-sans uppercase tracking-widest">
-              {isOdia ? scholarProfile.institutionOdia : scholarProfile.institution}
+              {getText("footer.institution", isOdia ? scholarProfile.institutionOdia : scholarProfile.institution)}
             </p>
             <p className="text-[11px] text-[#8A3324] font-mono font-medium">
-              FAKIR MOHAN UNIVERSITY · {scholarProfile.coordinates}
+              {getText("footer.coordinates", `FAKIR MOHAN UNIVERSITY · ${scholarProfile.coordinates}`)}
             </p>
           </div>
 
@@ -85,7 +87,8 @@ export default function Footer() {
         {/* Bottom Legal & Ethics Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-museum-charcoalLight font-sans gap-4">
           <p>
-            &copy; {new Date().getFullYear()} {isOdia ? t.hero.scholarName : scholarProfile.name}. {t.footer.copyright}
+            &copy; {new Date().getFullYear()} {getText("footer.scholarName", isOdia ? t.hero.scholarName : scholarProfile.name)}.{" "}
+            {getText("footer.copyright", t.footer.copyright)}
           </p>
           <div className="flex items-center gap-6 text-[11px] font-mono">
             <span>{t.footer.zeroBiometric}</span>

@@ -18,6 +18,7 @@ import {
   Layers,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 export interface EraData {
   id: string;
@@ -465,6 +466,7 @@ interface CinematicHeroProps {
 export default function CinematicHero({ onEraChange, selectedEraIndex: externalEraIndex }: CinematicHeroProps) {
   const [internalEraIndex, setInternalEraIndex] = useState(0); // Ancient World by default
   const { language } = useLanguage();
+  const { getText } = useSiteContent();
   const isOdia = language === "or";
 
   // Live Today in History Data State
@@ -524,22 +526,25 @@ export default function CinematicHero({ onEraChange, selectedEraIndex: externalE
             {/* Pill Tag */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-museum-parchment border border-museum-stone text-[11px] font-mono uppercase tracking-[0.2em] text-[#8A3324] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-[#8A3324]" />
-              <span>{isOdia ? "ଅନୁସନ୍ଧାନ · ଶିକ୍ଷା · ସଂଯୋଗ" : "EXPLORE · LEARN · CONNECT"}</span>
+              <span>{getText("home.hero.eyebrow", isOdia ? "ଅନୁସନ୍ଧାନ · ଶିକ୍ଷା · ସଂଯୋଗ" : "EXPLORE · LEARN · CONNECT")}</span>
             </div>
 
             {/* Main Headline */}
             <h1 className="font-serif text-5xl sm:text-6xl xl:text-7xl font-bold tracking-tight text-museum-charcoal leading-[1.04]">
-              {isOdia ? "ଇତିହାସ ଜୀବନ୍ତ ରହେ" : "HISTORY LIVES IN"}{" "}
+              {getText("home.hero.headline", isOdia ? "ଇତିହାସ ଜୀବନ୍ତ ରହେ" : "HISTORY LIVES IN")}{" "}
               <span className="text-[#8A3324] block sm:inline font-serif italic">
-                {isOdia ? "ମଣିଷଙ୍କ ମଧ୍ୟରେ" : "PEOPLE"}
+                {getText("home.hero.highlight", isOdia ? "ମଣିଷଙ୍କ ମଧ୍ୟରେ" : "PEOPLE")}
               </span>
             </h1>
 
             {/* Subtitle */}
             <p className="font-sans text-base sm:text-lg text-museum-charcoalLight leading-relaxed max-w-xl">
-              {isOdia
-                ? "ମାନବ ସଭ୍ୟତାର ଐତିହାସିକ ସମୟରେଖାରେ ପାଦ ଥାପନ୍ତୁ। ପ୍ରାଚୀନ ସମୟରୁ ଆଧୁନିକ ଯୁଗ ପର୍ଯ୍ୟନ୍ତ ଆମ ପୃଥିବୀକୁ ଗଢ଼ିଥିବା ସଭ୍ୟତା, ସାମ୍ରାଜ୍ୟ, ବିଚାରଧାରା ଓ ମହାନ ବ୍ୟକ୍ତିବିଶେଷଙ୍କୁ ଆବିଷ୍କାର କରନ୍ତୁ।"
-                : "Step into the timeline of human civilization. Explore civilizations, kingdoms, ideas, and individuals who shaped our world — from ancient roots to the modern age."}
+              {getText(
+                "home.hero.subtitle",
+                isOdia
+                  ? "ମାନବ ସଭ୍ୟତାର ଐତିହାସିକ ସମୟରେଖାରେ ପାଦ ଥାପନ୍ତୁ। ପ୍ରାଚୀନ ସମୟରୁ ଆଧୁନିକ ଯୁଗ ପର୍ଯ୍ୟନ୍ତ ଆମ ପୃଥିବୀକୁ ଗଢ଼ିଥିବା ସଭ୍ୟତା, ସାମ୍ରାଜ୍ୟ, ବିଚାରଧାରା ଓ ମହାନ ବ୍ୟକ୍ତିବିଶେଷଙ୍କୁ ଆବିଷ୍କାର କରନ୍ତୁ।"
+                  : "Step into the timeline of human civilization. Explore civilizations, kingdoms, ideas, and individuals who shaped our world — from ancient roots to the modern age."
+              )}
             </p>
 
             {/* Action Buttons */}

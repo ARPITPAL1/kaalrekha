@@ -86,6 +86,8 @@ declare global {
   // eslint-disable-next-line no-var
   var __historia_visitor_logbook: VisitorLoginEntry[] | undefined;
   // eslint-disable-next-line no-var
+  var __historia_revoked_tokens: Set<string> | undefined;
+  // eslint-disable-next-line no-var
   var __historia_inbox_logs: Array<{
     id: string;
     type: "EMAIL_VERIFICATION" | "MOBILE_OTP" | "ENQUIRY_DISPATCH" | "PHOTO_AND_ENQUIRY_DISPATCH" | "GOOGLE_AUTH";
@@ -106,14 +108,67 @@ const users = global.__historia_users ?? new Map<string, UserAccount>();
 const enquiryLogs = global.__historia_enquiry_logs ?? [];
 const visitorLogbook = global.__historia_visitor_logbook ?? [];
 const inboxLogs = global.__historia_inbox_logs ?? [];
+const revokedTokens = global.__historia_revoked_tokens ?? new Set<string>();
 
-if (process.env.NODE_ENV !== "production") {
-  global.__historia_verifications = verifications;
-  global.__historia_sessions = sessions;
-  global.__historia_users = users;
-  global.__historia_enquiry_logs = enquiryLogs;
-  global.__historia_visitor_logbook = visitorLogbook;
-  global.__historia_inbox_logs = inboxLogs;
+global.__historia_verifications = verifications;
+global.__historia_sessions = sessions;
+global.__historia_users = users;
+global.__historia_enquiry_logs = enquiryLogs;
+global.__historia_visitor_logbook = visitorLogbook;
+global.__historia_inbox_logs = inboxLogs;
+global.__historia_revoked_tokens = revokedTokens;
+
+const SESSION_SIGNING_SECRET =
+  process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || "kaalrekha-persistent-admin-secret-2026";
+
+function signPersistentAdminSessionId(session: Omit<VisitorSession, "sessionId">): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      userId: session.userId,
+      name: session.name,
+      email: session.email,
+      picture: session.picture,
+      googleSub: session.googleSub,
+      authProvider: session.authProvider,
+      verifiedAt: session.verifiedAt,
+      role: session.role,
+      isAdmin: session.isAdmin,
+    }),
+    "utf8"
+  ).toString("base64url");
+  const sig = crypto.createHmac("sha256", SESSION_SIGNING_SECRET).update(payload).digest("base64url");
+  return `kauth_${payload}.${sig}`;
+}
+
+function verifyPersistentAdminSessionId(token: string): VisitorSession | null {
+  if (!token.startsWith("kauth_") || revokedTokens.has(token)) return null;
+  const raw = token.slice("kauth_".length);
+  const dotIdx = raw.indexOf(".");
+  if (dotIdx === -1) return null;
+  const payload = raw.slice(0, dotIdx);
+  const sig = raw.slice(dotIdx + 1);
+  const expectedSig = crypto.createHmac("sha256", SESSION_SIGNING_SECRET).update(payload).digest("base64url");
+  if (sig.length !== expectedSig.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!parsed?.email || !isUserAdmin(parsed.email)) return null;
+    return {
+      sessionId: token,
+      userId: parsed.userId,
+      name: parsed.name || "Dr. Anjan Kumar Pal",
+      email: parsed.email,
+      picture: parsed.picture,
+      googleSub: parsed.googleSub,
+      authProvider: parsed.authProvider || "google",
+      verifiedAt: parsed.verifiedAt || Date.now(),
+      role: "ADMIN",
+      isAdmin: true,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export const SESSION_COOKIE_NAME = "historia_visitor_session";
@@ -378,10 +433,8 @@ export function findOrCreateGoogleUser(googleUser: {
  * Creates an authenticated session for a Google user
  */
 export function createGoogleSession(user: UserAccount): VisitorSession {
-  const sessionId = crypto.randomBytes(40).toString("hex");
   const isAdmin = isUserAdmin(user.email);
-  const session: VisitorSession = {
-    sessionId,
+  const baseSession: Omit<VisitorSession, "sessionId"> = {
     userId: user.id,
     name: user.name,
     email: user.email,
@@ -392,6 +445,10 @@ export function createGoogleSession(user: UserAccount): VisitorSession {
     role: isAdmin ? "ADMIN" : "USER",
     isAdmin,
   };
+  const sessionId = isAdmin
+    ? signPersistentAdminSessionId(baseSession)
+    : crypto.randomBytes(40).toString("hex");
+  const session: VisitorSession = { sessionId, ...baseSession };
 
   sessions.set(sessionId, session);
 
@@ -477,10 +534,8 @@ export function verifyTokenAndCreateSession(token: string): { success: boolean; 
   record.used = true;
   verifications.set(token, record);
 
-  const sessionId = crypto.randomBytes(40).toString("hex");
   const isAdmin = isUserAdmin(record.email);
-  const session: VisitorSession = {
-    sessionId,
+  const baseSession: Omit<VisitorSession, "sessionId"> = {
     name: record.name,
     email: record.email,
     authProvider: "email",
@@ -488,6 +543,10 @@ export function verifyTokenAndCreateSession(token: string): { success: boolean; 
     role: isAdmin ? "ADMIN" : "USER",
     isAdmin,
   };
+  const sessionId = isAdmin
+    ? signPersistentAdminSessionId(baseSession)
+    : crypto.randomBytes(40).toString("hex");
+  const session: VisitorSession = { sessionId, ...baseSession };
 
   sessions.set(sessionId, session);
 
@@ -505,11 +564,8 @@ export function verifyTokenAndCreateSession(token: string): { success: boolean; 
 export function createDirectEmailSession(name: string, email: string): VisitorSession {
   const cleanName = (name || "Scholar Guest").trim();
   const cleanEmail = (email || "guest@kaalrekha.org").trim().toLowerCase();
-  const sessionId = crypto.randomBytes(40).toString("hex");
   const isAdmin = isUserAdmin(cleanEmail);
-
-  const session: VisitorSession = {
-    sessionId,
+  const baseSession: Omit<VisitorSession, "sessionId"> = {
     name: cleanName,
     email: cleanEmail,
     authProvider: "email",
@@ -517,6 +573,11 @@ export function createDirectEmailSession(name: string, email: string): VisitorSe
     role: isAdmin ? "ADMIN" : "USER",
     isAdmin,
   };
+  const sessionId = isAdmin
+    ? signPersistentAdminSessionId(baseSession)
+    : crypto.randomBytes(40).toString("hex");
+
+  const session: VisitorSession = { sessionId, ...baseSession };
 
   sessions.set(sessionId, session);
 
@@ -537,13 +598,20 @@ export function createInstantGuestSession(name = "Scholar Guest", email = "guest
 
 export function validateSession(sessionId: string | undefined): VisitorSession | null {
   if (!sessionId) return null;
+  if (revokedTokens.has(sessionId)) return null;
   const session = sessions.get(sessionId);
-  if (!session) return null;
-  return session;
+  if (session) return session;
+  const restored = verifyPersistentAdminSessionId(sessionId);
+  if (restored) {
+    sessions.set(sessionId, restored);
+    return restored;
+  }
+  return null;
 }
 
 export function revokeSession(sessionId: string): void {
   sessions.delete(sessionId);
+  revokedTokens.add(sessionId);
 }
 
 export function getDevInboxLogs() {

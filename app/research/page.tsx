@@ -18,6 +18,7 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface ResearchPdfItem {
   id: string;
@@ -51,8 +52,15 @@ const initialPdfs: ResearchPdfItem[] = [
 
 export default function ResearchPage() {
   const { language } = useLanguage();
+  const { config } = useSiteContent();
   const isOdia = language === "or";
   const [pdfList, setPdfList] = useState<ResearchPdfItem[]>(initialPdfs);
+
+  useEffect(() => {
+    if (Array.isArray(config.customResearchPapers)) {
+      setPdfList(config.customResearchPapers);
+    }
+  }, [config.customResearchPapers]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
   const [session, setSession] = useState<{
