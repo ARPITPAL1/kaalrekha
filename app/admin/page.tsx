@@ -561,9 +561,6 @@ export default function AdminPage() {
             <h1 className="font-serif text-3xl font-bold text-museum-charcoal mt-2">
               Admin Portal & Log Book
             </h1>
-            <p className="text-xs text-museum-charcoalLight mt-2 leading-relaxed">
-              This panel is exclusively for <strong>Dr. Anjan Kumar Pal</strong> (<code>kumar2000150@gmail.com</code>). Please sign in with the verified archive owner account.
-            </p>
           </div>
 
           <div className="pt-2">
