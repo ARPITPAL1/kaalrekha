@@ -236,27 +236,31 @@ export default function BlogPage() {
       const result = reader.result as string;
       const img = new window.Image();
       img.onload = () => {
-        const maxDim = 1400;
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
+        const compress = (maxDim: number, quality: number) => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
           }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return result;
           ctx.drawImage(img, 0, 0, width, height);
-          setPostMediaUrl(canvas.toDataURL("image/jpeg", 0.85));
-        } else {
-          setPostMediaUrl(result);
+          return canvas.toDataURL("image/jpeg", quality);
+        };
+
+        let compressed = compress(1000, 0.78);
+        if (compressed.length > 450000) {
+          compressed = compress(750, 0.62);
         }
+        setPostMediaUrl(compressed);
         setImageProcessing(false);
       };
       img.onerror = () => {
@@ -296,8 +300,16 @@ export default function BlogPage() {
         }),
       });
 
-      const data = await res.json();
-      if (data.success && data.post) {
+      const rawText = await res.text();
+      let data: { success?: boolean; post?: BlogPost; error?: string } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        alert(`Server error (${res.status}): ${rawText.slice(0, 160) || "Unexpected response"}`);
+        return;
+      }
+
+      if (res.ok && data.success && data.post) {
         setPosts([data.post, ...posts]);
         setShowCreateModal(false);
         setPostTitle("");
@@ -306,10 +318,11 @@ export default function BlogPage() {
         setUploadedFileName(null);
         showToast(isOdia ? "ନୂତନ ପୋଷ୍ଟ୍ ସଫଳତାର ସହ ପ୍ରକାଶିତ ହେଲା!" : "Dispatch published successfully to the social feed!");
       } else {
-        alert(data.error || "Failed to publish post");
+        alert(data.error || `Failed to publish post (HTTP ${res.status})`);
       }
-    } catch {
-      alert("Error publishing post");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Network error";
+      alert(`Error publishing post: ${msg}`);
     } finally {
       setSubmitting(false);
     }

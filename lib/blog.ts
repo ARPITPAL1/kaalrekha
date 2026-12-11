@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 
 export interface BlogPost {
   id: string;
@@ -122,7 +124,32 @@ const initialPosts: BlogPost[] = [
   },
 ];
 
-const blogPosts = global.__historia_blog_posts ?? initialPosts;
+const BLOG_FILE_PATH = path.join(process.cwd(), "data", "blogPosts.json");
+
+function loadBlogPostsFromDisk(): BlogPost[] {
+  try {
+    if (fs.existsSync(BLOG_FILE_PATH)) {
+      const raw = fs.readFileSync(BLOG_FILE_PATH, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Fallback to initialPosts
+  }
+  return [...initialPosts];
+}
+
+function persistBlogPostsToDisk(posts: BlogPost[]): void {
+  try {
+    fs.writeFileSync(BLOG_FILE_PATH, JSON.stringify(posts, null, 2), "utf-8");
+  } catch {
+    // Read-only filesystem fallback
+  }
+}
+
+const blogPosts = global.__historia_blog_posts ?? loadBlogPostsFromDisk();
 global.__historia_blog_posts = blogPosts;
 
 export function getBlogPosts(includeHidden = false): BlogPost[] {
@@ -179,6 +206,7 @@ export function addBlogPost(data: {
   };
 
   blogPosts.unshift(newPost);
+  persistBlogPostsToDisk(blogPosts);
   return newPost;
 }
 
@@ -186,6 +214,7 @@ export function toggleBlogPostHide(id: string): { success: boolean; isHidden?: b
   const post = blogPosts.find((p) => p.id === id);
   if (!post) return { success: false };
   post.isHidden = !post.isHidden;
+  persistBlogPostsToDisk(blogPosts);
   return { success: true, isHidden: post.isHidden };
 }
 
@@ -193,6 +222,7 @@ export function deleteBlogPost(id: string): boolean {
   const index = blogPosts.findIndex((p) => p.id === id);
   if (index !== -1) {
     blogPosts.splice(index, 1);
+    persistBlogPostsToDisk(blogPosts);
     return true;
   }
   return false;

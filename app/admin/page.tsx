@@ -267,27 +267,30 @@ export default function AdminPage() {
       const result = reader.result as string;
       const img = new window.Image();
       img.onload = () => {
-        const maxDim = 1400;
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
+        const compress = (maxDim: number, quality: number) => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
           }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return result;
           ctx.drawImage(img, 0, 0, width, height);
-          setNewBlogMediaUrl(canvas.toDataURL("image/jpeg", 0.85));
-        } else {
-          setNewBlogMediaUrl(result);
+          return canvas.toDataURL("image/jpeg", quality);
+        };
+        let compressed = compress(1000, 0.78);
+        if (compressed.length > 450000) {
+          compressed = compress(750, 0.62);
         }
+        setNewBlogMediaUrl(compressed);
       };
       img.onerror = () => setNewBlogMediaUrl(result);
       img.src = result;
