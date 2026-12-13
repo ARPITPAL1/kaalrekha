@@ -92,14 +92,14 @@ export default function AboutPage() {
               </div>
 
               <div className="space-y-4 font-sans text-base sm:text-lg text-museum-charcoalLight leading-relaxed">
-                {!isOdia && (
-                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-museum-charcoal pt-2">
-                    {getText(
-                      "about.storyTitle",
-                      "A Journey of Knowledge, Leadership, and Dedication: The Story of Dr. Anjan Kumar Pal"
-                    )}
-                  </h2>
-                )}
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-museum-charcoal pt-2">
+                  {isOdia
+                    ? "ଜ୍ଞାନ, ନେତୃତ୍ୱ ଏବଂ ସମର୍ପଣର ଏକ ଯାତ୍ରା: ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲଙ୍କ ଜୀବନୀ"
+                    : getText(
+                        "about.storyTitle",
+                        "A Journey of Knowledge, Leadership, and Dedication: The Story of Dr. Anjan Kumar Pal"
+                      )}
+                </h2>
                 {bioParagraphs.map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
