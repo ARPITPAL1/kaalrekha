@@ -127,41 +127,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Trajectory & Appointments Sections */}
+      {/* Higher Education & Degrees Section */}
       <section className="py-24 px-4 sm:px-6 lg:px-12 max-w-[1680px] mx-auto space-y-20 font-sans">
-        {/* Academic Journey */}
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#8A3324] uppercase tracking-wider mb-2 font-bold">
-            <Briefcase className="w-4 h-4" />
-            {isOdia ? "ଶିକ୍ଷାଗତ ଅନୁଭୂତି ଓ କାର୍ଯ୍ୟଧାରା" : "CHRONOLOGICAL TRAJECTORY"}
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-museum-charcoal mb-8">
-            {isOdia ? "ଗବେଷଣା ଓ ଶିକ୍ଷାଗତ ନିଯୁକ୍ତି" : "Academic Appointments & Fieldwork"}
-          </h2>
-
-          <div className="space-y-4">
-            {scholarProfile.academicJourney.map((job, idx) => (
-              <div
-                key={idx}
-                className="p-8 bg-museum-parchment/60 border border-museum-stone rounded-2xl grid grid-cols-1 md:grid-cols-12 gap-6 items-center hover:border-[#8A3324] transition-colors shadow-sm"
-              >
-                <div className="md:col-span-3 font-mono text-xs text-[#8A3324] font-bold">
-                  {job.period}
-                </div>
-                <div className="md:col-span-4">
-                  <h3 className="font-serif text-2xl font-bold text-museum-charcoal">{job.role}</h3>
-                  <span className="text-xs font-sans text-museum-charcoalLight uppercase tracking-wider block mt-1 font-medium">
-                    {job.institution}
-                  </span>
-                </div>
-                <div className="md:col-span-5 font-sans text-sm text-museum-charcoalLight leading-relaxed">
-                  {job.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Education & Doctoral Degree */}
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-[#8A3324] uppercase tracking-wider mb-2 font-bold">
@@ -181,9 +148,6 @@ export default function AboutPage() {
                 }`}
               >
                 <div>
-                  <span className="font-mono text-xs text-[#8A3324] font-bold block mb-1">
-                    {edu.year}
-                  </span>
                   <h3 className="font-serif text-xl font-bold text-museum-charcoal mb-1">
                     {edu.degree}
                   </h3>
