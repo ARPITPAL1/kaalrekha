@@ -219,7 +219,7 @@ startxref
 
             <p className="font-sans text-base sm:text-lg text-museum-charcoalLight max-w-2xl mt-4 leading-relaxed">
               {isOdia
-                ? "ଡକ୍ଟର ଅଞ୍ଜନ କୁମାର ପାଲଙ୍କ ପ୍ରାମାଣିକ ଗବେଷଣା ପତ୍ର, ଶିଳାଲେଖ ବିଶ୍ଳେଷଣ ଏବଂ ଗୁଗଲ୍ ଡ୍ରାଇଭ୍ (Google Drive) ଲିଙ୍କ୍ ଯୁକ୍ତ ସଂରକ୍ଷିତ PDF ଭଣ୍ଡାର।"
+                ? "ଡକ୍ଟର ଅଞ୍ଜନ କୁମାର ପାଳଙ୍କ ପ୍ରାମାଣିକ ଗବେଷଣା ପତ୍ର, ଶିଳାଲେଖ ବିଶ୍ଳେଷଣ ଏବଂ ଗୁଗଲ୍ ଡ୍ରାଇଭ୍ (Google Drive) ଲିଙ୍କ୍ ଯୁକ୍ତ ସଂରକ୍ଷିତ PDF ଭଣ୍ଡାର।"
                 : "Curated repository of working papers, historical field notes, and downloadable PDF monographs with owner commentary and Google Drive cloud integration."}
             </p>
           </div>

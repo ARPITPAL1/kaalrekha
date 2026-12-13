@@ -253,7 +253,7 @@ export default function HomePage() {
                   {getText(
                     "home.about.para1",
                     isOdia
-                      ? "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲ ଉତ୍କଳ ବିଶ୍ୱବିଦ୍ୟାଳୟରୁ ସ୍ନାତକୋତ୍ତର (Master’s) ଡିଗ୍ରୀ ଏବଂ ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱରରୁ ପିଏଚ୍.ଡି. (Ph.D.) ଉପାଧି ଲାଭ କରିଛନ୍ତି। ତାଙ୍କର ଗବେଷଣା ୧୮୩୫ ରୁ ୧୯୪୭ ଖ୍ରୀଷ୍ଟାବ୍ଦ ପର୍ଯ୍ୟନ୍ତ ବାଲେଶ୍ୱର ଜିଲ୍ଲାରେ ଶିକ୍ଷାର ବିକାଶ ଏବଂ ଆଞ୍ଚଳିକ ଅଭିଲେଖାଗାର ଇତିହାସ ଉପରେ ଆଧାରିତ।"
+                      ? "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଳ ଉତ୍କଳ ବିଶ୍ୱବିଦ୍ୟାଳୟରୁ ସ୍ନାତକୋତ୍ତର (Master’s) ଡିଗ୍ରୀ ଏବଂ ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱରରୁ ପିଏଚ୍.ଡି. (Ph.D.) ଉପାଧି ଲାଭ କରିଛନ୍ତି। ତାଙ୍କର ଗବେଷଣା ୧୮୩୫ ରୁ ୧୯୪୭ ଖ୍ରୀଷ୍ଟାବ୍ଦ ପର୍ଯ୍ୟନ୍ତ ବାଲେଶ୍ୱର ଜିଲ୍ଲାରେ ଶିକ୍ଷାର ବିକାଶ ଏବଂ ଆଞ୍ଚଳିକ ଅଭିଲେଖାଗାର ଇତିହାସ ଉପରେ ଆଧାରିତ।"
                       : "Dr. Anjan Kumar Pal earned his Master's degree from Utkal University and subsequently completed his Doctor of Philosophy (Ph.D.) from Fakir Mohan University, Balasore. His doctoral scholarship examines the growth of education in Balasore district from 1835 to 1947 AD, bridging archival historiography with regional educational heritage."
                   )}
                 </p>

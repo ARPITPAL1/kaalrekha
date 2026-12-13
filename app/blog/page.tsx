@@ -366,7 +366,7 @@ export default function BlogPage() {
           </div>
 
           <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-museum-charcoal tracking-tight">
-            {isOdia ? "ଡକ୍ଟର ଅଞ୍ଜନ କୁମାର ପାଲଙ୍କ " : "Live Field Dispatches & "}
+            {isOdia ? "ଡକ୍ଟର ଅଞ୍ଜନ କୁମାର ପାଳଙ୍କ " : "Live Field Dispatches & "}
             <br />
             <span className="italic text-museum-terracotta font-serif">
               {isOdia ? "ପ୍ରତ୍ନତାତ୍ତ୍ୱିକ ଡାଏରୀ" : "Visual Archival Stories"}

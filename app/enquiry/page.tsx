@@ -75,7 +75,7 @@ export default function EnquiryPage() {
 
           <p className="font-sans text-base sm:text-lg text-museum-charcoalLight leading-relaxed">
             {isOdia
-              ? "ଡକ୍ଟର ଅଞ୍ଜନ କୁମାର ପାଲଙ୍କ ସହ ଐତିହାସିକ ଗବେଷଣା, ପ୍ରତ୍ନତାତ୍ତ୍ୱିକ ସର୍ବେକ୍ଷଣ କିମ୍ବା ଆକାଡେମିକ୍ ପରାମର୍ଶ ପାଇଁ ସିଧାସଳଖ ବାର୍ତ୍ତା ପ୍ରେରଣ କରନ୍ତୁ।"
+              ? "ଡକ୍ଟର ଅଞ୍ଜନ କୁମାର ପାଳଙ୍କ ସହ ଐତିହାସିକ ଗବେଷଣା, ପ୍ରତ୍ନତାତ୍ତ୍ୱିକ ସର୍ବେକ୍ଷଣ କିମ୍ବା ଆକାଡେମିକ୍ ପରାମର୍ଶ ପାଇଁ ସିଧାସଳଖ ବାର୍ତ୍ତା ପ୍ରେରଣ କରନ୍ତୁ।"
               : "Send historical research queries, archaeological survey questions, or collaboration proposals directly to Dr. Anjan Kumar Pal. All submissions are logged into the archive."}
           </p>
 

@@ -56,7 +56,7 @@ export default function AboutPage() {
               <div className="mt-4 text-center">
                 <span className="text-[11px] uppercase font-mono tracking-wider text-[#8A3324] font-bold">
                   {isOdia
-                    ? "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲ · ପିଏଚ୍.ଡି (ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱର)"
+                    ? "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଳ · ପିଏଚ୍.ଡି (ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱର)"
                     : "DR. ANJAN KUMAR PAL · PH.D. (FAKIR MOHAN UNIVERSITY, BALASORE)"}
                 </span>
               </div>
@@ -94,7 +94,7 @@ export default function AboutPage() {
               <div className="space-y-4 font-sans text-base sm:text-lg text-museum-charcoalLight leading-relaxed">
                 <h2 className="font-serif text-xl sm:text-2xl font-bold text-museum-charcoal pt-2">
                   {isOdia
-                    ? "ଜ୍ଞାନ, ନେତୃତ୍ୱ ଏବଂ ସମର୍ପଣର ଏକ ଯାତ୍ରା: ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲଙ୍କ ଜୀବନୀ"
+                    ? "ଜ୍ଞାନ, ନେତୃତ୍ୱ ଏବଂ ସମର୍ପଣର ଏକ ଯାତ୍ରା: ଡଃ ଅଞ୍ଜନ କୁମାର ପାଳଙ୍କ ଜୀବନୀ"
                     : getText(
                         "about.storyTitle",
                         "A Journey of Knowledge, Leadership, and Dedication: The Story of Dr. Anjan Kumar Pal"

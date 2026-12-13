@@ -229,7 +229,7 @@ export const translations: Record<Language, Translations> = {
       indiaHistoryOdia: "ଭାରତ ଇତିହାସ (ଓଡ଼ିଆରେ)",
       latinInscription: "TEMPORA MUTANTUR NOS ET MUTAMUR IN ILLIS (ସମୟ ବଦଳେ, ଆମେ ବି ସମୟ ସହ ବଦଳୁ)",
       scholarTitle: "ପ୍ରମୁଖ ଐତିହାସିକ ଓ ଗବେଷକ, ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ",
-      scholarName: "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଲ, Ph.D.",
+      scholarName: "ଡଃ ଅଞ୍ଜନ କୁମାର ପାଳ, Ph.D.",
       scholarRole: "ଫକୀର ମୋହନ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ବାଲେଶ୍ୱର (ପିଏଚ୍.ଡି ଗବେଷଣା: 'Growth of education in Balasore district from 1835 to 1947 AD')",
       civilisationsTitle: "ପ୍ରମୁଖ ଐତିହାସିକ ସଭ୍ୟତା ସମୂହ",
       civilisationsSub: "ଜୀବନ୍ତ ଭୂମଧ୍ୟସାଗର ଓ ପ୍ରାଚୀନ ବିଶ୍ୱର ଇତିହାସ",
